@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Message Viewer</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+
+<div class="topbar">
+    <form action="/view" method="get">
+        <label class="label">Select JSON:</label>
+
+        <select name="file" class="select">
+            {% for f in files %}
+                <option value="{{ f }}" {% if selected == f %}selected{% endif %}>
+                    {{ f[:-5] if f.endswith('.json') else f }}
+                </option>
+            {% endfor %}
+        </select>
+
+        <button class="btn">Open</button>
+    </form>
+</div>
+<div class="pagination">
+    {% if total_pages > 1 %}
+        <!-- First page -->
+        {% if page > 1 %}
+            <a class="page-btn" href="{{ url_for('view', file=filename, page=1) }}">« First</a>
+        {% endif %}
+
+        <!-- Previous page -->
+        {% if page > 1 %}
+            <a class="page-btn" href="{{ url_for('view', file=filename, page=page-1) }}">‹ Prev</a>
+        {% endif %}
+
+        <!-- Page dropdown -->
+        <form method="get" action="{{ url_for('view') }}" style="display:inline;">
+            <input type="hidden" name="file" value="{{ filename }}">
+            <select name="page" class="page-select" onchange="this.form.submit()">
+                {% for p in range(1, total_pages+1) %}
+                    <option value="{{ p }}" {% if p == page %}selected{% endif %}>{{ p }}</option>
+                {% endfor %}
+            </select>
+        </form>
+
+        <!-- Next page -->
+        {% if page < total_pages %}
+            <a class="page-btn" href="{{ url_for('view', file=filename, page=page+1) }}">Next ›</a>
+        {% endif %}
+
+        <!-- Last page -->
+        {% if page < total_pages %}
+            <a class="page-btn" href="{{ url_for('view', file=filename, page=total_pages) }}">Last »</a>
+        {% endif %}
+    {% endif %}
+</div>
+<div class="msg-container">
+    {% if messages %}
+        <ul class="msg-list">
+            {% for m in messages %}
+            <li class="msg-item">
+                <div class="author">{{ m.name }}</div>
+                <div class="content">{{ m.content }}</div>
+                <div class="msgid">ID: {{ m.id }}</div>
+            </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <div class="nomsg">Select a file to view messages.</div>
+    {% endif %}
+</div>
+
+</body>
+</html>
+

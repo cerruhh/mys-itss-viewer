@@ -1,0 +1,19 @@
+services:
+  web:
+    build: .
+    ports:
+      - "5057:5000"
+    environment:
+      - PYTHONUNBUFFERED=1
+    # Mount local folders so data and recut outputs persist and you can edit code live
+    volumes:
+      - ./odata:/app/odata:rw
+      - ./recut:/app/recut:rw
+      - ./templates:/app/templates:ro
+      - ./static:/app/static:ro
+      - ./app.py:/app/app.py:ro
+      - ./cut_messages.py:/app/cut_messages.py:ro
+      - ./input.csv:/app/input.csv:ro
+    restart: unless-stopped
+    command: ["gunicorn", "--workers", "4", "--bind", "0.0.0.0:5000", "app:app"]
+
